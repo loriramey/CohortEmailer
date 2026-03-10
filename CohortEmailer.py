@@ -17,7 +17,6 @@ import platform
 import math
 import json
 from datetime import datetime
-import pyfiglet
 import warnings
 from pandas.errors import ParserWarning
 
@@ -28,8 +27,6 @@ warnings.simplefilter(action='ignore', category=ParserWarning)
 CONFIG_FILE = "cohortemailer_config.json"
 BATCH_SIZE = 490
 EMAIL_COLUMN_KEYWORD = "email"  #as basis for auto-detect
-MESSAGE = "DONE"
-goodbye = pyfiglet.figlet_format(MESSAGE)
 
 
 # ------- useful methods --------
@@ -83,16 +80,16 @@ def merge_files(paths, BATCH_SIZE):
         for path in valid_paths:
             df = pd.read_csv(path, on_bad_lines='warn', engine='python')
 
-        # -- helper function: detect email column:
-        def detect_email_column(df):
-            for col in df.columns:
-                if EMAIL_COLUMN_KEYWORD in col.lower():
-                    return col
-            raise ValueError("No email column found in {os.path.basename(path)}")
+            # -- helper function: detect email column:
+            def detect_email_column(df):
+                for col in df.columns:
+                    if EMAIL_COLUMN_KEYWORD in col.lower():
+                        return col
+                raise ValueError("No email column found in {os.path.basename(path)}")
 
-        email_col = detect_email_column(df)
-        emails = df[email_col].dropna().astype(str).str.strip()
-        all_emails_list.append(emails)
+            email_col = detect_email_column(df)
+            emails = df[email_col].dropna().astype(str).str.strip()
+            all_emails_list.append(emails)
 
         # -- combine both columns, alphabetize list, run de-dup
         all_emails = pd.Series(pd.concat(all_emails_list).unique())
@@ -121,16 +118,11 @@ def merge_files(paths, BATCH_SIZE):
             else:
                 subprocess.Popen(["open", folder_path])  # Mac fallback
 
-
-        ascii_success = r"""     
-            ✅ EMAIL MERGE COMPLETE ✅
-            """
-
         return (
-                    ascii_success +
-                    f"\n✔ {len(all_emails)} unique emails extracted\n"
-                    f"✔ {num_batches} send-ready batches (490 max each)\n\n"
-                    f"📁 Saved to:\n{output_file}\n"
+            "✔ EMAIL MERGE COMPLETE ✔\n\n"
+            f"\n✔ {len(all_emails)} unique emails extracted\n"
+            f"✔ {num_batches} send-ready batches (490 max each)\n\n"
+            f"📁 Saved to:\n{output_file}\n"
             )
 
 
